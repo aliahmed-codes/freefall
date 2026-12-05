@@ -1,13 +1,40 @@
-include ../includes/navigation.pug
+canvas#stage.stage
 
-main.page-main
-  section.hero
-    h1 Home Page
-    p Welcome to the starter boilerplate.
-    ul
-      li Vite development server
-      li Sass styling support
-      li Pug template structure
-    #image-block
+header.top
+  a.top__brand(href="/") Freefall
+  nav.filters(aria-label="Filter work")
+  button.top__game(type="button" data-game) Play · G
 
-include ../includes/footer.pug
+aside.meter
+  p.meter__label Altitude
+  p.meter__value
+    span(data-altitude) 12,000
+    small m
+  p.meter__label Speed
+  p.meter__value
+    span(data-speed) 195
+    small km/h
+
+.caption
+  p.caption__kind(data-kind) Identity
+  h1.caption__title(data-title) Aurora
+
+button.close(type="button" data-close) Close
+
+footer.bottom
+  p.bottom__hint Scroll to fall faster. Click a card to catch it.
+  button.hold(type="button" data-hold aria-pressed="false")
+    span Hold fall
+    i.hold__switch
+
+.game
+  .game__box
+    .game__bar
+      span Stars
+      b(data-score) 0
+      button(type="button" data-quit) Exit
+    canvas
+    p.game__message(data-message)
+
+.veil
+  span Jumping
