@@ -7,6 +7,8 @@ export default class Hud {
     this.speed = document.querySelector("[data-speed]");
     this.title = document.querySelector("[data-title]");
     this.kind = document.querySelector("[data-kind]");
+    this.number = document.querySelector("[data-number]");
+    this.marker = document.querySelector("[data-marker]");
     this.list = document.querySelector(".filters");
     this.hold = document.querySelector("[data-hold]");
     this.shown = -1;
@@ -49,6 +51,7 @@ export default class Hud {
     const work = WORKS[index];
     this.title.textContent = work.title;
     this.kind.textContent = work.kind;
+    this.number.textContent = String(index + 1).padStart(2, "0");
 
     this.title.classList.remove("is-in");
     void this.title.offsetWidth;
@@ -62,5 +65,6 @@ export default class Hud {
   meter(altitude, speed) {
     this.altitude.textContent = Math.round(altitude).toLocaleString("en-US");
     this.speed.textContent = String(Math.round(speed));
+    this.marker.style.top = `${(1 - altitude / 12000) * 100}%`;
   }
 }

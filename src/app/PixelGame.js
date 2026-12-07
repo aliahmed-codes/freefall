@@ -113,33 +113,33 @@ export default class PixelGame {
   }
 
   draw() {
-    this.block(0, 0, WIDTH, HEIGHT, "#232a63");
+    this.block(0, 0, WIDTH, HEIGHT, "#0a1020");
 
     for (let i = 0; i < 26; i++) {
       const y = (i * 47 - this.time * 120 * (1 + (i % 3) * 0.4)) % HEIGHT;
-      this.block((i * 37) % WIDTH, y < 0 ? y + HEIGHT : y, 1, 5, "#5a64b8");
+      this.block((i * 37) % WIDTH, y < 0 ? y + HEIGHT : y, 1, 5, "#2d3a5c");
     }
 
     this.things.forEach(({ x, y, bird }) => {
       if (bird) {
         const flap = Math.floor(this.time * 8) % 2;
-        this.block(x - 2, y, 5, 3, "#0d0b1e");
-        this.block(x - 6, y - 2 + flap * 3, 4, 2, "#f2f0ff");
-        this.block(x + 3, y - 2 + flap * 3, 4, 2, "#f2f0ff");
+        this.block(x - 2, y, 5, 3, "#e8564a");
+        this.block(x - 6, y - 2 + flap * 3, 4, 2, "#ff8a7c");
+        this.block(x + 3, y - 2 + flap * 3, 4, 2, "#ff8a7c");
       } else {
-        this.block(x - 1, y - 3, 3, 7, "#ffd66b");
-        this.block(x - 3, y - 1, 7, 3, "#ffd66b");
+        this.block(x - 1, y - 3, 3, 7, "#f4f1ea");
+        this.block(x - 3, y - 1, 7, 3, "#f4f1ea");
       }
     });
 
     const x = this.x;
     const flail = Math.floor(this.time * 6) % 2;
-    this.block(x - 2, 34, 5, 5, "#ffd9c2");
-    this.block(x - 3, 39, 7, 8, "#ff6f91");
-    this.block(x - 8, 36 + flail * 2, 5, 2, "#ff6f91");
-    this.block(x + 4, 38 - flail * 2, 5, 2, "#ff6f91");
-    this.block(x - 5, 47, 3, 7 - flail, "#fff2e8");
-    this.block(x + 3, 47, 3, 6 + flail, "#fff2e8");
+    this.block(x - 2, 34, 5, 5, "#e9c3a4");
+    this.block(x - 3, 39, 7, 8, "#7f9cc9");
+    this.block(x - 8, 36 + flail * 2, 5, 2, "#7f9cc9");
+    this.block(x + 4, 38 - flail * 2, 5, 2, "#7f9cc9");
+    this.block(x - 5, 47, 3, 7 - flail, "#c9ced8");
+    this.block(x + 3, 47, 3, 6 + flail, "#c9ced8");
   }
 
   tick(now) {
