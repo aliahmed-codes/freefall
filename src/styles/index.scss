@@ -207,13 +207,18 @@ button {
   }
 }
 
-.top,
-.meter {
-  --ink: #fff;
-  --muted: rgba(255, 255, 255, 0.66);
-  --line: rgba(255, 255, 255, 0.32);
-  color: #fff;
-  mix-blend-mode: difference;
+.top__brand,
+.top__game,
+.filters,
+.meter__read {
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 8px 16px;
+}
+
+.meter__read {
+  border-radius: 14px;
+  padding: 14px 14px 0;
 }
 
 .caption {
