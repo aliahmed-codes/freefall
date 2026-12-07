@@ -1,10 +1,11 @@
 export default class Input {
   constructor(element) {
-    this.handlers = { scroll: [], release: [], click: [], key: [] };
+    this.handlers = { scroll: [], spin: [], release: [], click: [], key: [] };
     this.pointer = { nx: 0, ny: 0 };
     this.down = false;
     this.moved = 0;
     this.last = 0;
+    this.lastX = 0;
 
     element.addEventListener("pointerdown", (event) => this.onDown(event));
     window.addEventListener("pointermove", (event) => this.onMove(event));
@@ -32,6 +33,7 @@ export default class Input {
     this.down = true;
     this.moved = 0;
     this.last = event.clientY;
+    this.lastX = event.clientX;
   }
 
   onMove(event) {
@@ -40,9 +42,12 @@ export default class Input {
     if (!this.down) return;
 
     const dy = event.clientY - this.last;
-    this.moved += Math.abs(dy);
+    const dx = event.clientX - this.lastX;
+    this.moved += Math.abs(dy) + Math.abs(dx);
     this.last = event.clientY;
+    this.lastX = event.clientX;
     this.emit("scroll", (-dy / window.innerHeight) * 7);
+    this.emit("spin", (dx / window.innerWidth) * 7);
   }
 
   onUp() {

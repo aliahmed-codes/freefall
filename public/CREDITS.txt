@@ -1,4 +1,4 @@
-Public domain photographs found through Openverse
+Public domain photographs found through Openverse, avatar under MIT
 
 01.jpg  Rodrigo Butta  cc0  https://www.flickr.com/photos/56443018@N06/12257366734
 02.jpg  travis.nesbitt  pdm  https://www.flickr.com/photos/133570295@N08/23399896622
@@ -16,4 +16,4 @@ Public domain photographs found through Openverse
 14.jpg  cogdogblog  cc0  https://www.flickr.com/photos/37996646802@N01/7403767568
 15.jpg  pingnews.com  pdm  https://www.flickr.com/photos/39735679@N00/441530986
 16.jpg  Matt Moloney  cc0  https://stocksnap.io/photo/female-portrait-XWGDTHN5HO
-diver.webp  Philip Leara  cc0  https://www.flickr.com/photos/76423116@N05/7246664136
+models/diver.glb  Microsoft Rocketbox avatar library  MIT  https://github.com/microsoft/Microsoft-Rocketbox
