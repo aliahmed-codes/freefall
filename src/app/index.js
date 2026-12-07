@@ -9,7 +9,7 @@ import Motion from "./Motion";
 class App {
   constructor() {
     this.stage = new Stage(document.getElementById("stage"));
-    this.diver = new Diver(this.stage.scene);
+    this.diver = new Diver(this.stage.hero);
     this.helix = new Helix(this.stage.scene);
     this.input = new Input(this.stage.canvas);
     this.game = new PixelGame(document.querySelector(".game"));
@@ -43,6 +43,9 @@ class App {
     });
 
     this.input.on("release", () => (this.idle = 0));
+    this.input.on("spin", (amount) => {
+      if (!this.game.open) this.diver.turn(amount);
+    });
     this.input.on("click", () => this.click());
     this.input.on("key", (event) => this.key(event));
   }
@@ -113,11 +116,11 @@ class App {
     document.body.classList.toggle("is-hovering", this.helix.hovered >= 0);
 
     this.helix.update(dt, this.time, this.stage.camera, this.stage.narrow);
-    this.diver.update(dt, this.time, this.helix.speed, pointer, this.stage.narrow, this.helix.focused >= 0);
+    this.diver.update(dt, this.time, this.helix.speed, pointer, this.stage.narrow);
 
     this.hud.label(this.helix.focused >= 0 ? this.helix.focused : this.helix.current);
     this.hud.meter(this.altitude, Math.abs(195 * this.flow + this.helix.speed * 120));
-    this.stage.render();
+    this.stage.render(this.helix.focused >= 0);
   }
 }
 
