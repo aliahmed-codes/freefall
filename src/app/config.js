@@ -7,7 +7,7 @@ export const HELIX = {
   height: 2.4,
 };
 
-export const DIVER = { src: "/diver.webp", width: 4.6 };
+export const MODEL = { src: "/models/diver.glb", height: 3.8, lean: 0.42 };
 
 export const FILTERS = ["All", "Portrait", "Street", "Structure"];
 
