@@ -1,17 +1,14 @@
 import Stage from "./Stage";
-import Sky from "./Sky";
 import Diver from "./Diver";
 import Helix from "./Helix";
 import Input from "./Input";
 import Hud from "./Hud";
 import PixelGame from "./PixelGame";
 import Motion from "./Motion";
-import { MODEL } from "./config";
 
 class App {
   constructor() {
     this.stage = new Stage(document.getElementById("stage"));
-    this.sky = new Sky(this.stage.scene);
     this.diver = new Diver(this.stage.scene);
     this.helix = new Helix(this.stage.scene);
     this.input = new Input(this.stage.canvas);
@@ -26,14 +23,13 @@ class App {
     this.held = false;
     this.flow = 1;
     this.time = 0;
-    this.fall = 0;
     this.altitude = 12000;
     this.idle = 1;
     this.last = performance.now();
 
     this.bind();
     this.resize();
-    this.diver.load(MODEL).finally(() => document.documentElement.classList.add("is-ready"));
+    this.diver.load().finally(() => document.documentElement.classList.add("is-ready"));
     requestAnimationFrame((now) => this.tick(now));
   }
 
@@ -85,7 +81,6 @@ class App {
 
   resize() {
     this.stage.resize();
-    this.sky.resize(window.innerWidth / window.innerHeight);
   }
 
   drift(dt, frozen) {
@@ -109,7 +104,6 @@ class App {
     this.drift(dt, frozen);
 
     this.time += dt * this.flow;
-    this.fall += dt * (0.35 * this.flow + this.helix.speed * 0.28);
     this.altitude -= dt * (54 * this.flow + this.helix.speed * 90);
     if (this.altitude < 400) this.altitude += 11600;
     if (this.altitude > 12000) this.altitude -= 11600;
@@ -119,8 +113,7 @@ class App {
     document.body.classList.toggle("is-hovering", this.helix.hovered >= 0);
 
     this.helix.update(dt, this.time, this.stage.camera, this.stage.narrow);
-    this.diver.update(dt, this.time, this.helix.speed, pointer, this.helix.progress);
-    this.sky.update(this.time, this.fall, this.helix.speed + this.flow * 0.4);
+    this.diver.update(dt, this.time, this.helix.speed, pointer, this.stage.narrow, this.helix.focused >= 0);
 
     this.hud.label(this.helix.focused >= 0 ? this.helix.focused : this.helix.current);
     this.hud.meter(this.altitude, Math.abs(195 * this.flow + this.helix.speed * 120));
