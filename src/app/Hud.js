@@ -9,6 +9,7 @@ export default class Hud {
     this.kind = document.querySelector("[data-kind]");
     this.number = document.querySelector("[data-number]");
     this.marker = document.querySelector("[data-marker]");
+    this.credit = document.querySelector("[data-credit]");
     this.list = document.querySelector(".filters");
     this.hold = document.querySelector("[data-hold]");
     this.shown = -1;
@@ -51,6 +52,7 @@ export default class Hud {
     const work = WORKS[index];
     this.title.textContent = work.title;
     this.kind.textContent = work.kind;
+    this.credit.textContent = `Photograph by ${work.by}`;
     this.number.textContent = String(index + 1).padStart(2, "0");
 
     this.title.classList.remove("is-in");

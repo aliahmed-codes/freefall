@@ -1,9 +1,8 @@
 :root {
-  --ink: #f6f4f0;
-  --muted: rgba(246, 244, 240, 0.58);
-  --line: rgba(246, 244, 240, 0.18);
-  --night: #080d18;
-  --accent: #ff8a4c;
+  --ink: #0b0b0b;
+  --muted: rgba(11, 11, 11, 0.52);
+  --line: rgba(11, 11, 11, 0.16);
+  --paper: #ecebe8;
   --gutter: clamp(18px, 3.2vw, 44px);
 }
 
@@ -22,7 +21,7 @@ body {
 body {
   font-family: Inter, system-ui, sans-serif;
   font-weight: 500;
-  background: var(--night);
+  background: var(--paper);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   user-select: none;
@@ -45,6 +44,24 @@ button {
   background: none;
   border: 0;
   cursor: pointer;
+}
+
+.backword {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 19.4vw;
+  font-weight: 800;
+  letter-spacing: -0.065em;
+  line-height: 0.8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #d6d4cf;
+  pointer-events: none;
+  transition: opacity 500ms ease;
 }
 
 .stage {
@@ -145,7 +162,6 @@ button {
   height: 190px;
   transform: translateY(-50%);
   pointer-events: none;
-  text-shadow: 0 1px 12px rgba(8, 13, 24, 0.9);
   transition: opacity 300ms ease;
 
   &__read {
@@ -168,7 +184,7 @@ button {
     right: 0;
     width: 17px;
     height: 2px;
-    background: var(--accent);
+    background: var(--ink);
   }
 
   &__label {
@@ -196,7 +212,6 @@ button {
   left: var(--gutter);
   bottom: 84px;
   pointer-events: none;
-  text-shadow: 0 2px 24px rgba(8, 13, 24, 0.7);
 
   &__meta {
     display: flex;
@@ -213,8 +228,10 @@ button {
 
     b {
       margin-left: 22px;
+      padding: 3px 8px;
       font-weight: 500;
-      color: var(--accent);
+      background: var(--ink);
+      color: var(--paper);
     }
   }
 
@@ -238,6 +255,13 @@ button {
   }
 }
 
+.caption__credit {
+  margin-top: 8px;
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
 .close {
   position: fixed;
   left: 50%;
@@ -246,8 +270,8 @@ button {
   padding: 11px 26px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(8, 13, 24, 0.55);
-  backdrop-filter: blur(14px);
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.68rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -257,6 +281,10 @@ button {
 }
 
 html.is-focused {
+  .backword {
+    opacity: 0.35;
+  }
+
   .close {
     opacity: 1;
     visibility: visible;
@@ -283,13 +311,7 @@ html.is-focused {
   border-top: 1px solid var(--line);
   font-size: 0.68rem;
   letter-spacing: 0.1em;
-  color: var(--night);
   pointer-events: none;
-
-  &__hint {
-    color: var(--ink);
-    text-shadow: 0 1px 10px rgba(8, 13, 24, 0.8);
-  }
 }
 
 .hold {
@@ -298,8 +320,7 @@ html.is-focused {
   gap: 12px;
   padding: 6px 8px 6px 14px;
   border-radius: 999px;
-  background: rgba(8, 13, 24, 0.5);
-  backdrop-filter: blur(12px);
+  background: var(--paper);
   font-size: 0.64rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -322,13 +343,14 @@ html.is-focused {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--ink);
+      background: var(--paper);
+      box-shadow: 0 0 0 1px var(--line);
       transition: transform 200ms ease;
     }
   }
 
   &[aria-pressed="true"] &__switch {
-    background: var(--accent);
+    background: var(--ink);
 
     &::after {
       transform: translateX(14px);
@@ -342,8 +364,8 @@ html.is-focused {
   z-index: 5;
   display: grid;
   place-items: center;
-  background: rgba(8, 13, 24, 0.84);
-  backdrop-filter: blur(14px);
+  background: rgba(11, 11, 11, 0.94);
+  color: var(--paper);
   opacity: 0;
   visibility: hidden;
   transition: opacity 250ms ease, visibility 250ms;
@@ -379,7 +401,7 @@ html.is-focused {
     width: 100%;
     aspect-ratio: 3 / 4;
     image-rendering: pixelated;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(236, 235, 232, 0.3);
     cursor: crosshair;
     touch-action: none;
   }
@@ -388,8 +410,18 @@ html.is-focused {
     padding-top: 12px;
     line-height: 1.7;
     text-align: center;
-    color: var(--muted);
+    color: rgba(236, 235, 232, 0.6);
   }
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .veil {
@@ -398,7 +430,7 @@ html.is-focused {
   z-index: 10;
   display: grid;
   place-items: center;
-  background: var(--night);
+  background: var(--paper);
   font-size: 0.68rem;
   letter-spacing: 0.4em;
   text-transform: uppercase;
@@ -411,6 +443,10 @@ html.is-ready .veil {
 }
 
 @media (max-width: 760px) {
+  .backword {
+    font-size: 21vw;
+  }
+
   .top {
     grid-template-columns: 1fr auto;
   }
