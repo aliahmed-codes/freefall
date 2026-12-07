@@ -6,10 +6,8 @@ export default class Stage {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.setClearColor(0x000000, 0);
-    this.renderer.autoClear = false;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.scene = new THREE.Scene();
-    this.hero = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     this.camera.position.set(0, 0, 11.4);
     this.light();
@@ -17,8 +15,8 @@ export default class Stage {
 
   light() {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.hero.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.hero.environmentIntensity = 0.55;
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.55;
     pmrem.dispose();
 
     const key = new THREE.DirectionalLight("#ffffff", 3.2);
@@ -28,7 +26,7 @@ export default class Stage {
     const edge = new THREE.DirectionalLight("#ffffff", 2.4);
     edge.position.set(-5, -1, -3);
     const fill = new THREE.HemisphereLight("#ffffff", "#8a8a8a", 0.7);
-    this.hero.add(key, rim, edge, fill);
+    this.scene.add(key, rim, edge, fill);
   }
 
   get narrow() {
@@ -45,14 +43,7 @@ export default class Stage {
     this.camera.updateProjectionMatrix();
   }
 
-  render(behind) {
-    const layers = behind ? [this.hero, this.scene] : [this.scene, this.hero];
-
-    this.renderer.clear();
-
-    layers.forEach((layer) => {
-      this.renderer.clearDepth();
-      this.renderer.render(layer, this.camera);
-    });
+  render() {
+    this.renderer.render(this.scene, this.camera);
   }
 }
