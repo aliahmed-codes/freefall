@@ -9,15 +9,21 @@ export default class Stage {
     this.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     this.camera.position.set(0, 0, 11.4);
 
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.42;
     pmrem.dispose();
 
-    const rim = new THREE.DirectionalLight("#ff8fb0", 2.4);
-    rim.position.set(-4, 1, 3);
-    const key = new THREE.DirectionalLight("#bcd4ff", 1.8);
-    key.position.set(3, 5, 4);
-    this.scene.add(rim, key);
+    const sun = new THREE.DirectionalLight("#ffd2a6", 3.4);
+    sun.position.set(-5, 1.5, 3);
+    const rim = new THREE.DirectionalLight("#ff9d5c", 3);
+    rim.position.set(-3, 2, -4);
+    const sky = new THREE.DirectionalLight("#8fb2ff", 1.6);
+    sky.position.set(4, 5, 2);
+    const bounce = new THREE.HemisphereLight("#9db7ea", "#c9cbd6", 0.7);
+    this.scene.add(sun, rim, sky, bounce);
   }
 
   get narrow() {

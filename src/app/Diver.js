@@ -1,130 +1,111 @@
 import * as THREE from "three";
-import { MarchingCubes } from "three/examples/jsm/objects/MarchingCubes.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import Motion from "./Motion";
 
-const ISOLATION = 80;
-const SUBTRACT = 12;
-const SCALE = 2.3;
+const HEIGHT = 3.1;
+
+const POSE = [
+  { bone: "Spine", child: "Spine1", dir: [0, 1, 0.1], sway: [0.02, 0, 0.04], rate: 1.2, phase: 0 },
+  { bone: "Spine2", child: "Neck", dir: [0.02, 1, -0.06], sway: [0.03, 0, 0.03], rate: 1.4, phase: 1 },
+  { bone: "Neck", child: "Head", dir: [0.04, 1, 0.22], sway: [0.08, 0, 0.06], rate: 0.9, phase: 2 },
+  { bone: "L_UpperArm", child: "L_Forearm", dir: [0.94, 0.2, 0.12], sway: [0, 0.14, 0.12], rate: 1.9, phase: 0.4 },
+  { bone: "L_Forearm", child: "L_Hand", dir: [0.38, 0.86, 0.34], sway: [0.1, 0.06, 0.14], rate: 2.4, phase: 1.3 },
+  { bone: "R_UpperArm", child: "R_Forearm", dir: [-0.9, 0.38, 0.06], sway: [0, 0.14, 0.12], rate: 1.7, phase: 2.6 },
+  { bone: "R_Forearm", child: "R_Hand", dir: [-0.28, 0.92, 0.28], sway: [0.1, 0.06, 0.14], rate: 2.2, phase: 3.5 },
+  { bone: "L_Thigh", child: "L_Calf", dir: [0.38, -0.72, 0.58], sway: [0.06, 0.1, 0.12], rate: 1.6, phase: 1.1 },
+  { bone: "L_Calf", child: "L_Foot", dir: [0.04, -0.82, -0.58], sway: [0.06, 0.08, 0.18], rate: 2.0, phase: 2.0 },
+  { bone: "R_Thigh", child: "R_Calf", dir: [-0.34, -0.92, 0.18], sway: [0.06, 0.08, 0.14], rate: 1.5, phase: 3.9 },
+  { bone: "R_Calf", child: "R_Foot", dir: [-0.12, -0.68, -0.72], sway: [0.06, 0.08, 0.18], rate: 1.8, phase: 4.7 },
+];
 
 export default class Diver {
   constructor(scene) {
     this.group = new THREE.Group();
-    this.material = new THREE.MeshPhysicalMaterial({
-      color: "#ffffff",
-      roughness: 0.03,
-      transmission: 1,
-      thickness: 0.75,
-      ior: 1.42,
-      dispersion: 6,
-      iridescence: 1,
-      iridescenceIOR: 1.3,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
-      attenuationColor: new THREE.Color("#d9e4ff"),
-      attenuationDistance: 7,
-      envMapIntensity: 1.9,
+    this.inner = new THREE.Group();
+    this.group.add(this.inner);
+    scene.add(this.group);
+
+    this.joints = [];
+    this.tilt = { x: 0, y: 0 };
+    this.from = new THREE.Vector3();
+    this.to = new THREE.Vector3();
+    this.want = new THREE.Vector3();
+    this.turn = new THREE.Quaternion();
+    this.world = new THREE.Quaternion();
+    this.parent = new THREE.Quaternion();
+    this.root = new THREE.Quaternion();
+  }
+
+  async load(url) {
+    const gltf = await new GLTFLoader().loadAsync(url);
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+
+    const box = new THREE.Box3().setFromObject(model, true);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const scale = HEIGHT / size.y;
+
+    model.scale.multiplyScalar(scale);
+    model.position.sub(center.multiplyScalar(scale));
+
+    model.traverse((node) => {
+      if (!node.isMesh) return;
+      node.frustumCulled = false;
+      if (node.material.map) node.material.map.anisotropy = 8;
     });
 
-    this.surface = new MarchingCubes(60, this.material, false, false, 80000);
-    this.surface.isolation = ISOLATION;
-    this.surface.scale.setScalar(SCALE);
-    this.surface.frustumCulled = false;
-    this.group.add(this.surface);
-    this.group.scale.setScalar(1.18);
-    this.tilt = { x: 0, y: 0 };
-    scene.add(this.group);
-  }
-
-  blob(point, radius) {
-    const r = radius / (SCALE * 2);
-
-    this.surface.addBall(
-      point[0] / (SCALE * 2) + 0.5,
-      point[1] / (SCALE * 2) + 0.5,
-      point[2] / (SCALE * 2) + 0.5,
-      r * r * (ISOLATION + SUBTRACT),
-      SUBTRACT
-    );
-  }
-
-  limb(from, to, start, end) {
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    const steps = Math.max(1, Math.round(length / ((start + end) * 0.75)));
-
-    for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
-      this.blob(
-        [
-          from[0] + (to[0] - from[0]) * t,
-          from[1] + (to[1] - from[1]) * t,
-          from[2] + (to[2] - from[2]) * t,
-        ],
-        start + (end - start) * t
-      );
-    }
+    this.inner.add(model);
+    this.joints = POSE.map((entry) => {
+      const bone = model.getObjectByName(`Bip01_${entry.bone}`);
+      const child = model.getObjectByName(`Bip01_${entry.child}`);
+      return { ...entry, bone, child, rest: bone.quaternion.clone() };
+    });
   }
 
   pose(time, effort) {
-    const wave = (rate, phase, amount) => Math.sin(time * rate + phase) * amount * (1 + effort * 0.9);
+    this.inner.getWorldQuaternion(this.root);
 
-    const hips = [0, -0.28, 0];
-    const chest = [0.04, 0.4 + wave(1.4, 0, 0.025), 0.05];
-    const head = [0.1, 0.99 + wave(1.4, 0.5, 0.03), 0.14];
+    this.joints.forEach((joint) => {
+      const { bone, child, dir, sway, rate, phase, rest } = joint;
+      const wave = Math.sin(time * rate + phase) * (1 + effort);
 
-    const arm = (side, phase) => ({
-      shoulder: [chest[0] + side * 0.27, chest[1] + 0.1, chest[2]],
-      elbow: [side * 0.72 + wave(2.1, phase, 0.05), 0.5 + wave(1.7, phase, 0.09), 0.08 + wave(1.3, phase, 0.08)],
-      hand: [side * 0.96 + wave(2.6, phase + 1, 0.09), 1.0 + side * 0.08 + wave(2.2, phase, 0.12), 0.22 + wave(1.9, phase, 0.1)],
+      bone.quaternion.copy(rest);
+      bone.updateWorldMatrix(true, true);
+
+      bone.getWorldPosition(this.from);
+      child.getWorldPosition(this.to);
+      this.to.sub(this.from).normalize();
+
+      this.want
+        .set(dir[0] + sway[0] * wave, dir[1] + sway[1] * wave, dir[2] + sway[2] * wave)
+        .normalize()
+        .applyQuaternion(this.root);
+
+      this.turn.setFromUnitVectors(this.to, this.want);
+      bone.getWorldQuaternion(this.world);
+      bone.parent.getWorldQuaternion(this.parent);
+      bone.quaternion.copy(this.parent.invert().multiply(this.turn.multiply(this.world)));
+      bone.updateWorldMatrix(false, true);
     });
-
-    const leg = (side, phase) => ({
-      hip: [side * 0.17, hips[1] - 0.04, 0],
-      knee: [side * 0.54 + wave(1.6, phase, 0.06), -0.7 + side * 0.13 + wave(1.9, phase, 0.08), 0.34 + wave(1.4, phase, 0.1)],
-      foot: [side * 0.5 + wave(2.3, phase, 0.08), -1.28 + side * 0.18 + wave(2.0, phase, 0.09), -0.14 + wave(1.8, phase, 0.12)],
-    });
-
-    return { hips, chest, head, arms: [arm(-1, 0), arm(1, 2.2)], legs: [leg(-1, 1.1), leg(1, 3.4)] };
-  }
-
-  build(time, effort) {
-    const body = this.pose(time, effort);
-    this.surface.reset();
-
-    this.blob(body.hips, 0.18);
-    this.limb(body.hips, body.chest, 0.15, 0.18);
-    this.limb(body.chest, body.head, 0.085, 0.06);
-    this.blob(body.head, 0.2);
-
-    body.arms.forEach(({ shoulder, elbow, hand }) => {
-      this.limb(body.chest, shoulder, 0.11, 0.09);
-      this.limb(shoulder, elbow, 0.082, 0.062);
-      this.limb(elbow, hand, 0.062, 0.05);
-      this.blob(hand, 0.095);
-    });
-
-    body.legs.forEach(({ hip, knee, foot }) => {
-      this.limb(body.hips, hip, 0.12, 0.11);
-      this.limb(hip, knee, 0.1, 0.076);
-      this.limb(knee, foot, 0.076, 0.056);
-      this.blob(foot, 0.115);
-    });
-
-    this.surface.update();
   }
 
   update(dt, time, speed, pointer, spin) {
+    if (!this.joints.length) return;
+
     const effort = Motion.clamp(Math.abs(speed) * 0.5, 0, 1.4);
 
-    this.tilt.x = Motion.damp(this.tilt.x, pointer.ny * 0.22 + speed * 0.12, dt, 3);
+    this.tilt.x = Motion.damp(this.tilt.x, pointer.ny * 0.2 + speed * 0.14, dt, 3);
     this.tilt.y = Motion.damp(this.tilt.y, pointer.nx * 0.5, dt, 3);
 
-    this.build(time, effort);
-
     this.group.rotation.set(
-      this.tilt.x + Math.sin(time * 0.6) * 0.07,
-      this.tilt.y + Math.sin(spin * 0.35) * 0.5,
-      Math.sin(time * 0.45) * 0.12 - 0.08
+      this.tilt.x + 0.12 + Math.sin(time * 0.5) * 0.06,
+      this.tilt.y - 0.25 + Math.sin(spin * 0.3) * 0.55,
+      Math.sin(time * 0.4) * 0.1 - 0.14
     );
-    this.group.position.y = Math.sin(time * 0.9) * 0.09;
+    this.group.position.y = Math.sin(time * 0.8) * 0.08;
+    this.group.updateMatrixWorld(true);
+
+    this.pose(time, effort);
   }
 }

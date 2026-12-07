@@ -6,6 +6,7 @@ import Input from "./Input";
 import Hud from "./Hud";
 import PixelGame from "./PixelGame";
 import Motion from "./Motion";
+import { MODEL } from "./config";
 
 class App {
   constructor() {
@@ -32,7 +33,7 @@ class App {
 
     this.bind();
     this.resize();
-    document.documentElement.classList.add("is-ready");
+    this.diver.load(MODEL).finally(() => document.documentElement.classList.add("is-ready"));
     requestAnimationFrame((now) => this.tick(now));
   }
 
