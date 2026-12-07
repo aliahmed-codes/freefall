@@ -9,6 +9,7 @@ export default defineConfig({
     pugPlugin({ pretty: true, localImports: true }),
     imagetools(),
     ViteImageOptimizer({
+      includePublic: false,
       png: {
         quality: 80,
       },
