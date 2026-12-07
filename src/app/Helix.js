@@ -28,7 +28,7 @@ export default class Helix {
       mesh.frustumCulled = false;
       scene.add(mesh);
 
-      loader.load(`/photos/${work.photo}.jpg`, (texture) => {
+      loader.load(`/frames/${work.photo}.jpg`, (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = 8;
         material.uniforms.uMap.value = texture;
@@ -52,7 +52,6 @@ export default class Helix {
         uHover: { value: 0 },
         uTime: { value: 0 },
         uCurve: { value: 1 / HELIX.radius },
-        uSize: { value: new THREE.Vector2(HELIX.width, HELIX.height) },
       },
       alphaToCoverage: true,
     });

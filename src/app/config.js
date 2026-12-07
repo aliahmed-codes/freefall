@@ -1,31 +1,31 @@
 export const HELIX = {
-  radius: 4.5,
+  radius: 5.1,
   rise: 1.2,
   turn: 0.82,
   front: 0.43,
-  width: 1.72,
-  height: 2.15,
+  width: 1.64,
+  height: 2.05,
 };
 
-export const MODEL = "/models/diver.glb";
+export const DIVER = { src: "/diver.webp", width: 4.6 };
 
-export const FILTERS = ["All", "Campaign", "Editorial", "Identity"];
+export const FILTERS = ["All", "Portrait", "Street", "Structure"];
 
 export const WORKS = [
-  { title: "Still Water", kind: "Campaign", photo: 218 },
-  { title: "Cable City", kind: "Editorial", photo: 43 },
-  { title: "High Pass", kind: "Identity", photo: 29 },
-  { title: "Last Tram", kind: "Campaign", photo: 220 },
-  { title: "Golden Hour", kind: "Editorial", photo: 65 },
-  { title: "Night Shift", kind: "Identity", photo: 249 },
-  { title: "Side B", kind: "Campaign", photo: 39 },
-  { title: "North Lake", kind: "Editorial", photo: 235 },
-  { title: "Front Row", kind: "Campaign", photo: 117 },
-  { title: "Long Road", kind: "Identity", photo: 314 },
-  { title: "Quiet Line", kind: "Editorial", photo: 227 },
-  { title: "Rangefinder", kind: "Identity", photo: 250 },
-  { title: "Breakwater", kind: "Campaign", photo: 295 },
-  { title: "Downtown", kind: "Editorial", photo: 299 },
-  { title: "Span", kind: "Identity", photo: 84 },
-  { title: "Ridge", kind: "Campaign", photo: 294 },
+  { title: "Weathered", kind: "Portrait", photo: "01", by: "Rodrigo Butta" },
+  { title: "Platform Four", kind: "Street", photo: "02", by: "Travis Nesbitt" },
+  { title: "Converge", kind: "Structure", photo: "03", by: "sbmeaper1" },
+  { title: "Seated Study", kind: "Portrait", photo: "04", by: "Matt Moloney" },
+  { title: "Encore", kind: "Street", photo: "05", by: "Travis Nesbitt" },
+  { title: "Crossing", kind: "Street", photo: "06", by: "Fran Polonsky" },
+  { title: "Steel Folds", kind: "Structure", photo: "07", by: "pixellaphoto" },
+  { title: "Pause", kind: "Portrait", photo: "08", by: "Rafiz Fera" },
+  { title: "Shoreline", kind: "Street", photo: "09", by: "Eric Seneca Kim" },
+  { title: "Silver", kind: "Portrait", photo: "10", by: "Eric Seneca Kim" },
+  { title: "Block C", kind: "Structure", photo: "11", by: "Carlos ZGZ" },
+  { title: "Turned Away", kind: "Portrait", photo: "12", by: "Matt Moloney" },
+  { title: "Offset", kind: "Structure", photo: "13", by: "Salvatore Gerace" },
+  { title: "Straight On", kind: "Portrait", photo: "14", by: "cogdogblog" },
+  { title: "White Room", kind: "Structure", photo: "15", by: "pingnews" },
+  { title: "Exhale", kind: "Portrait", photo: "16", by: "Matt Moloney" },
 ];
