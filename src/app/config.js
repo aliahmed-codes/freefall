@@ -1,10 +1,10 @@
 export const HELIX = {
-  radius: 5.1,
-  rise: 1.2,
+  radius: 4.9,
+  rise: 1.34,
   turn: 0.82,
   front: 0.43,
-  width: 1.64,
-  height: 2.05,
+  width: 1.92,
+  height: 2.4,
 };
 
 export const DIVER = { src: "/diver.webp", width: 4.6 };

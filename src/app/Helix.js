@@ -47,6 +47,7 @@ export default class Helix {
       uniforms: {
         uMap: { value: null },
         uLoaded: { value: 0 },
+        uFog: { value: 0 },
         uOpacity: { value: 0 },
         uVelocity: { value: 0 },
         uHover: { value: 0 },
@@ -133,23 +134,21 @@ export default class Helix {
       item.mesh.position.set(Math.sin(angle) * radius, -rel * HELIX.rise, Math.cos(angle) * radius);
       this.goal.set(0, narrow ? 0 : 0.14, camera.position.z - 5.45);
       item.mesh.position.lerp(this.goal, item.focus);
-      item.mesh.rotation.y = Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - item.focus);
+      item.mesh.rotation.y = Math.sin(angle) * 0.38 * (1 - item.focus);
       item.mesh.scale.setScalar((narrow ? 0.72 : 1) * (1 + item.hover * 0.07 + item.focus * 0.1));
 
-      const edge = 1 - Motion.smooth(4.4, 6.4, Math.abs(rel));
+      const edge = 1 - Motion.smooth(5.2, 6.8, Math.abs(rel));
       const others = this.focused >= 0 && !focused ? 0.1 : 1;
-      const facing = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle)));
-      const blocking = Math.abs(rel) < 2.5 ? Motion.smooth(0.06, 0.38, facing) : 1;
-      const clear = 0.14 + blocking * 0.86;
-      const opacity = focused ? 1 : edge * item.match * others * clear;
+      const opacity = focused ? 1 : edge * item.match * others;
       const uniforms = item.material.uniforms;
 
       uniforms.uOpacity.value = Motion.damp(uniforms.uOpacity.value, opacity, dt, 10);
       uniforms.uVelocity.value = velocity * (1 - item.focus);
       uniforms.uHover.value = item.hover;
       uniforms.uTime.value = time + i;
-      uniforms.uCurve.value = (1 / radius) * (1 - item.focus) + 0.001;
-      item.mesh.renderOrder = focused ? 10 : 0;
+      uniforms.uCurve.value = 0.16 * (1 - item.focus) + 0.001;
+      uniforms.uFog.value = (1 - Math.cos(angle)) * 0.09 * (1 - item.focus);
+      item.mesh.renderOrder = item.focus > 0.05 ? 30 : 0;
       item.material.depthTest = item.focus < 0.5;
       item.material.transparent = uniforms.uOpacity.value < 0.98 || item.focus > 0.01;
       item.mesh.visible = uniforms.uOpacity.value > 0.01;
