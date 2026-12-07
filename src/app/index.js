@@ -9,7 +9,7 @@ import Motion from "./Motion";
 class App {
   constructor() {
     this.stage = new Stage(document.getElementById("stage"));
-    this.diver = new Diver(this.stage.hero);
+    this.diver = new Diver(this.stage.scene);
     this.helix = new Helix(this.stage.scene);
     this.input = new Input(this.stage.canvas);
     this.game = new PixelGame(document.querySelector(".game"));
@@ -91,8 +91,12 @@ class App {
 
     if (this.input.down || frozen) return;
 
-    if (this.idle > 2.6) this.helix.target += dt * 0.12 * this.flow;
-    else if (this.idle > 0.25) this.helix.settle();
+    if (this.idle > 0.25) this.helix.settle();
+
+    if (this.idle > 5) {
+      this.helix.target += 1;
+      this.idle = 2;
+    }
   }
 
   tick(now) {
@@ -120,7 +124,7 @@ class App {
 
     this.hud.label(this.helix.focused >= 0 ? this.helix.focused : this.helix.current);
     this.hud.meter(this.altitude, Math.abs(195 * this.flow + this.helix.speed * 120));
-    this.stage.render(this.helix.focused >= 0);
+    this.stage.render();
   }
 }
 
